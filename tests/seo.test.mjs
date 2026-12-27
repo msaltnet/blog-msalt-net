@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
+import { textLength } from '../src/utils/indexing.mjs';
 
 const output = new URL('../docs/', import.meta.url);
 const readPage = (path) => readFile(new URL(path, output), 'utf8');
@@ -54,4 +55,35 @@ test('custom domain pages load assets and links from the domain root', async () 
   assert.match(home, /href="\/category\//);
   assert.match(post, /src="\/images\/posts\/101\/002\.jpg"/);
   assert.doesNotMatch(home + post, /\/blog-msalt-net\//);
+});
+
+test('thin posts and tag pages stay public without ads or indexing', async () => {
+  const sitemap = await readPage('sitemap.xml');
+  assert.doesNotMatch(sitemap, /\/tag\//);
+  // 36: one quote, 174: song list, 237: quoted poem
+  for (const id of ['36', '174', '237']) {
+    const html = await readPage(`${id}.html`);
+    assert.match(meta(html, 'name', 'robots'), /noindex, follow/, id);
+    assert.doesNotMatch(html, /adsbygoogle/, id);
+    assert.ok(!sitemap.includes(`<loc>https://blog.msalt.net/${id}</loc>`), id);
+  }
+  const tag = await readPage('tag/C%2523.html');
+  assert.match(meta(tag, 'name', 'robots'), /noindex, follow/);
+});
+
+test('substantial posts keep ads and stay indexable', async () => {
+  const html = await readPage('360.html');
+  assert.equal(meta(html, 'name', 'robots'), '');
+  assert.match(html, /adsbygoogle\.js/);
+  assert.match(await readPage('sitemap.xml'), /<loc>https:\/\/blog\.msalt\.net\/360<\/loc>/);
+});
+
+test('every page links the privacy policy', async () => {
+  for (const page of ['index.html', '36.html', '360.html', 'search.html']) {
+    assert.match(await readPage(page), /href="https:\/\/msalt\.net\/privacy\/"/, page);
+  }
+});
+
+test('text length ignores code, markup, images and urls', () => {
+  assert.equal(textLength('가 나\n```js\ncode\n```\n<b>다</b> ![x](/a.png) https://a.b/c'), 3);
 });
