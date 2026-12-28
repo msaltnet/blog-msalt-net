@@ -13,7 +13,22 @@ const thin = isThinPost(post);
 ---
 <BaseLayout title={isHome ? site.title : `${title} | 맛소금`} description={isHome ? site.description : description} canonical={isHome ? '/' : `/${id}`} image={isHome ? '' : coverImage} imageAlt={title} type={isHome ? 'website' : 'article'} noindex={!isHome && thin}>
   <TitleBanner slot="banner" title={title} eyebrow={category} subtitle={new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Seoul'}).format(date)} isPost />
-  <article class="entry"><div class="entry-content">{!thin && <ResponsiveAd slot="7434954668" />}<Content />{!thin && <ResponsiveAd slot="2613216283" />}</div>{!isHome && <nav class="entry-nav"><a href={withBase(`/category/${encodeURIComponent(category)}`)}>← {category}의 다른 글</a><a href={withBase('/')}>처음으로 ↑</a></nav>}</article>
+  <article class="entry"><div class="entry-content">{!thin && <ResponsiveAd slot="7434954668" />}<Content />{!thin && <ResponsiveAd slot="2613216283" />}</div>
+    {!isHome && id === '333' && (
+      <aside aria-label="맛소금 더 알아보기" class="author-links">
+        <strong>책을 쓴 맛소금이 궁금하다면</strong>
+        <div>
+          <a href="https://msalt.net/about/">작가 소개</a>
+          <a href="https://msalt.net/projects/">프로젝트 보기</a>
+        </div>
+        <style is:inline>
+          .author-links { margin-top: 32px; padding: 20px; background: #f4f8f6; line-height: 1.6; }
+          .author-links div { display: flex; flex-wrap: wrap; gap: 0 20px; }
+          .author-links a { padding-block: 8px; color: #086342; text-decoration: underline; text-underline-offset: 4px; }
+        </style>
+      </aside>
+    )}
+    {!isHome && <nav class="entry-nav"><a href={withBase(`/category/${encodeURIComponent(category)}`)}>← {category}의 다른 글</a><a href={withBase('/')}>처음으로 ↑</a></nav>}</article>
   {!thin && <Fragment slot="head">
     <script is:inline async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7998090459933600" crossorigin="anonymous"></script>
   </Fragment>}

@@ -87,3 +87,16 @@ test('every page links the privacy policy', async () => {
 test('text length ignores code, markup, images and urls', () => {
   assert.equal(textLength('가 나\n```js\ncode\n```\n<b>다</b> ![x](/a.png) https://a.b/c'), 3);
 });
+
+test('only the publication story includes author links outside the original content', async () => {
+  const post = await readPage('333.html');
+  const panel = post.match(/<aside [^>]*class="author-links"[^>]*>([\s\S]*?)<\/aside>/);
+  assert.ok(panel);
+  assert.match(panel[1], /href="https:\/\/msalt\.net\/about\/"/);
+  assert.match(panel[1], /href="https:\/\/msalt\.net\/projects\/"/);
+  assert.ok(post.indexOf('class="entry-nav"') > panel.index);
+  assert.match(post, /rel="canonical" href="https:\/\/blog\.msalt\.net\/333"/);
+  for (const path of ['index.html', '101.html', 'rss']) {
+    assert.doesNotMatch(await readPage(path), /class="author-links"/);
+  }
+});
